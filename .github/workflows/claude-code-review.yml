@@ -321,7 +321,7 @@ jobs:
         run: |
           if [ -n "$EXECUTION_FILE" ] && [ -f "$EXECUTION_FILE" ]; then
             jq -r '.[] | select(.type == "result") | "turns=\(.num_turns) duration=\(.duration_ms / 1000 | floor)s cost_usd=\(.total_cost_usd)"' "$EXECUTION_FILE" || true
-            jq -r '.[] | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use") | "TOOL \(.name) \(.input | (.command // .file_path // .pattern // .path // "") | tostring | .[0:160])"' "$EXECUTION_FILE" || true
+            jq -r '.[] | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use") | "TOOL \(.name) \(.input | (.command // .file_path // .url // .pattern // .path // "") | tostring | .[0:160])"' "$EXECUTION_FILE" || true
             jq -r '.[] | select(.type == "result") | .permission_denials // [] | .[] | "DENIED \(.tool_name): \(.tool_input | tostring | .[0:400])"' "$EXECUTION_FILE" || true
           else
             echo "no execution file found"

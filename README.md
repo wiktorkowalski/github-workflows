@@ -146,7 +146,7 @@ Two jobs:
 - `Claude Review Run` runs the review. It fails unless Claude submitted a formal review approving the **current** head commit (stale approvals and missing reviews are both red). It skips draft PRs and fork PRs.
 - `Claude Review` is the gate. Make it the required check: `review / Claude Review` when the caller job is `review`. It passes only when the review run succeeded. GitHub counts a skipped job as a passing required check, so a skipped review run (draft, fork PR) makes the gate red. Mark a draft ready for review to run the review. Review a fork PR by hand.
 
-Use only the `pull_request` trigger below. Other events (comments, reviews, issues) skip both jobs, and GitHub can count a skipped check as passing.
+Use only the `pull_request` trigger below. Other events (`issue_comment`, `issues`, `pull_request_review_comment`) skip both jobs, and GitHub can count a skipped check as passing.
 
 ```yaml
 name: Claude Code
@@ -208,6 +208,6 @@ steps:
 
 ## Notes
 
-- All workflows default to `ubuntu-26.04` runners, pinned to avoid the random 24.04/26.04 mix during the `ubuntu-latest` rollout (except Claude review which defaults to `["self-hosted", "homelab"]`)
+- All workflows default to `ubuntu-26.04` runners, pinned to avoid the random 24.04/26.04 mix during the `ubuntu-latest` rollout (except the Claude review run, which defaults to `["self-hosted", "homelab"]`; its gate job stays on `ubuntu-26.04`)
 - Use `secrets: inherit` to pass secrets from the calling workflow
 - Runner labels are configurable via `runner-labels` input (JSON array)

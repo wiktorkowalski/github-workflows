@@ -159,11 +159,16 @@ jobs:
     uses: wiktorkowalski/github-workflows/.github/workflows/claude-code-review.yml@master
     with:
       # model: claude-opus-5-5  # default
+      # effort: xhigh  # default; low | medium | high | xhigh | max
       # max-turns: 150  # default; controls cost
       # timeout-minutes: 60  # default; frees a stuck runner slot
       # review-prompt: "Also check for Go-specific issues."  # appended to default
     secrets: inherit
 ```
+
+The reviewer also checks facts outside the repo: upstream changes in a dependency bump, the source of a library API at the pinned version, and external facts (prices, limits, model ids) with WebFetch. It tags what it cannot check `[unverified]`.
+
+Repo review rules go in `.claude/REVIEW.md`. The action restores `.claude/` and `CLAUDE.md` from the base branch, so a PR cannot change the rules it is reviewed by.
 
 Required secret: `CLAUDE_CODE_OAUTH_TOKEN` (generate via `claude setup-token`; recommend setting as an org-level secret so all consuming repos inherit it).
 

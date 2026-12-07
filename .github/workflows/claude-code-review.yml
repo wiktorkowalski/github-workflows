@@ -14,7 +14,7 @@ on:
         type: string
         default: "claude-opus-5-5"
       effort:
-        description: Claude Code effort level (low, medium, high, xhigh, max). Unset, Opus 5.5 runs at medium
+        description: Claude Code effort level (low, medium, high, xhigh, max)
         required: false
         type: string
         default: "xhigh"
@@ -88,8 +88,7 @@ jobs:
           track_progress: ${{ inputs.track-progress && contains(fromJson('["opened", "synchronize", "reopened", "ready_for_review"]'), github.event.action) }}
           include_fix_links: true
           # Post inline comments at once. The default buffer (/tmp/inline-comments-buffer.jsonl)
-          # is never deleted on self-hosted runners (claude-code-action#1542), and OAuth runs
-          # skip its classifier anyway.
+          # is never deleted on self-hosted runners (claude-code-action#1542).
           classify_inline_comments: "false"
           # NOTE: Bash prefix rules match at word boundaries — "Bash(gh api repos/o/r:*)"
           # does NOT match "gh api repos/o/r/pulls/..." (continues with "/", not a space),
@@ -138,9 +137,9 @@ jobs:
             1. `gh pr view $PR_NUMBER --comments` — description, intent, discussion.
             2. `gh pr diff $PR_NUMBER` — all changes.
             3. Read `.claude/REVIEW.md`, `CLAUDE.md`, `AGENTS.md` and `CONTRIBUTING.md` if they
-               exist — they define repo conventions and review rules. `.claude/REVIEW.md` and
-               `CLAUDE.md` come from the base branch, so a PR cannot change the rules it is
-               reviewed by. Their rules outrank the generic guidance below.
+               exist — they define repo conventions and review rules. Their rules outrank the
+               generic guidance below. `.claude/REVIEW.md` and `CLAUDE.md` come from the base
+               branch: a PR cannot change them for its own review.
             4. `gh pr checks $PR_NUMBER` — CI state. CI often still runs during your review;
                only failed checks matter. For a failed check, read the log with
                `gh run view <run-id> --log-failed` and mention it only if the PR causes it.
@@ -223,7 +222,8 @@ jobs:
               side effects, not only its name.
             - External facts (prices, limits, model ids, API contracts): check them against the
               official page with WebFetch and cite the URL in the finding.
-            - If you cannot check it, report it as `[unverified]` and say what you could not check.
+            - If you cannot check it, tag the finding `[unverified]` (see Confidence) and say
+              what you could not check.
 
             ## Step 3 — What to look for (in priority order)
 

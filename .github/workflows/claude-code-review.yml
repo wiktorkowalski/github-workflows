@@ -1,7 +1,7 @@
 name: Claude Code Review
 
 # Reusable PR auto-review: reviews every push to a PR and gates on the verdict.
-# Recommended caller trigger (track_progress errors on other PR actions):
+# Caller trigger: only this one (see README). track_progress errors on other PR actions.
 #   pull_request:
 #     types: [opened, synchronize, reopened, ready_for_review]
 
@@ -44,7 +44,8 @@ on:
 
 jobs:
   review:
-    name: Claude Review
+    # The required check is the `gate` job below. This job only runs the review.
+    name: Claude Review Run
     runs-on: ${{ fromJson(inputs.runner-labels) }}
     timeout-minutes: ${{ inputs.timeout-minutes }}
     # Supersede the in-progress review when newer commits land.
@@ -342,3 +343,22 @@ jobs:
           fi
 
           echo "Claude approved the PR at the current head commit"
+
+  # The required check. GitHub counts a skipped job as passing, and drafts and fork PRs
+  # skip the review job, so this job fails closed instead.
+  gate:
+    name: Claude Review
+    needs: review
+    if: ${{ always() && github.event_name == 'pull_request' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require a successful review run
+        env:
+          RESULT: ${{ needs.review.result }}
+        run: |
+          if [ "$RESULT" != "success" ]; then
+            echo "::error::Claude Review Run result: $RESULT. Skipped means a draft or a fork PR: mark the PR ready for review, or review a fork PR by hand."
+            exit 1
+          fi

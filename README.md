@@ -139,7 +139,14 @@ Build-artifact handoff works the same as in Terraform PR (see above) — build o
 
 ### `Claude Code Review`
 
-AI code review on every PR push. Posts inline comments with fix suggestions, then gates: the job fails unless Claude submitted a formal review approving the **current** head commit (stale approvals and missing reviews are both red). Draft PRs are skipped. Each run re-reads its earlier review threads: a finding stays blocking until it is resolved, fixed in code, or answered in the thread with a reason the reviewer accepts.
+AI code review on every PR push. Posts inline comments with fix suggestions, then gates on the verdict. Each run re-reads its earlier review threads: a finding stays blocking until it is resolved, fixed in code, or answered in the thread with a reason the reviewer accepts.
+
+Two jobs:
+
+- `Claude Review Run` runs the review. It fails unless Claude submitted a formal review approving the **current** head commit (stale approvals and missing reviews are both red). It skips draft PRs and fork PRs.
+- `Claude Review` is the gate. Make it the required check: `review / Claude Review` when the caller job is `review`. It passes only when the review run succeeded. GitHub counts a skipped job as a passing required check, so a skipped review run (draft, fork PR) makes the gate red. Mark a draft ready for review to run the review. Review a fork PR by hand.
+
+Use only the `pull_request` trigger below. Other events (comments, reviews, issues) skip both jobs, and GitHub can count a skipped check as passing.
 
 ```yaml
 name: Claude Code

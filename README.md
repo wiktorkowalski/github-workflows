@@ -158,8 +158,8 @@ jobs:
   review:
     uses: wiktorkowalski/github-workflows/.github/workflows/claude-code-review.yml@master
     with:
-      # model: claude-opus-5-5  # default
-      # effort: xhigh  # default; low | medium | high | xhigh | max
+      # model: claude-opus-5-6  # default
+      # effort: medium  # default; low | medium | high | xhigh | max
       # max-turns: 150  # default; controls cost
       # timeout-minutes: 60  # default; frees a stuck runner slot
       # review-prompt: "Also check for Go-specific issues."  # appended to default
